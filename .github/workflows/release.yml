@@ -37,3 +37,17 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+
+      - name: Notify ward-rails to bump the pinned version
+        env:
+          DISPATCH_TOKEN: ${{ secrets.WARD_RAILS_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$DISPATCH_TOKEN" ]; then
+            echo "WARD_RAILS_DISPATCH_TOKEN is not set — skipping ward-rails bump"
+            exit 0
+          fi
+          curl -sf -X POST \
+            -H "Authorization: Bearer $DISPATCH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/br4zz4/ward-rails/dispatches \
+            --data '{"event_type":"ward-release"}'
