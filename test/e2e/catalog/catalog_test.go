@@ -31,12 +31,16 @@ func TestCatalog_shows_paths_with_metadata(t *testing.T) {
 		t.Fatalf("exit %d", code)
 	}
 	clean := testutil.StripANSI(out)
-	// paths are shown
-	if !testutil.Contains(clean, "app.main.name") {
-		t.Errorf("expected path app.main.name in output, got: %q", clean)
+	if !testutil.Contains(clean, "app:main.name") {
+		t.Errorf("expected path app:main.name in output, got: %q", clean)
 	}
-	if !testutil.Contains(clean, "app.main.db.password") {
-		t.Errorf("expected path app.main.db.password in output, got: %q", clean)
+	if !testutil.Contains(clean, "app:main.db.password") {
+		t.Errorf("expected path app:main.db.password in output, got: %q", clean)
+	}
+	for _, old := range []string{"app.main.name", "app.main.db.password", "app.main.region"} {
+		if testutil.Contains(clean, old) {
+			t.Errorf("old path format %s must not appear in table, got: %q", old, clean)
+		}
 	}
 	// descriptions from _meta are shown
 	if !testutil.Contains(clean, "Nombre de la aplicación") {
@@ -84,8 +88,7 @@ func TestCatalog_paths_without_meta_show_empty_description(t *testing.T) {
 		t.Fatalf("exit %d", code)
 	}
 	clean := testutil.StripANSI(out)
-	// app.main.region has no _meta entry — must still be listed (path visible)
-	if !testutil.Contains(clean, "app.main.region") {
-		t.Errorf("expected undocumented path app.main.region in output, got: %q", clean)
+	if !testutil.Contains(clean, "app:main.region") {
+		t.Errorf("expected undocumented path app:main.region in output, got: %q", clean)
 	}
 }
