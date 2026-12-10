@@ -121,22 +121,33 @@ func collectCatalogLeaves(nodes map[string]*secrets.Node, prefix string, metaByF
 	}
 }
 
+// displayPath renders a tree dot-path in the canonical user-facing form
+// (vault:path), the same string accepted by exec/envs/tree/check.
+func displayPath(treePath string) string {
+	vault, rest, found := strings.Cut(treePath, ".")
+	if !found {
+		return treePath
+	}
+	return secrets.Scope{Vault: vault, SecretPath: rest}.FullPath()
+}
+
 // printCatalogTable renders the catalog as an aligned table: path | type | description.
 func printCatalogTable(entries []catalogEntry) {
 	maxPath, maxType := 0, 0
 	for _, e := range entries {
-		if len([]rune(e.path)) > maxPath {
-			maxPath = len([]rune(e.path))
+		if n := len([]rune(displayPath(e.path))); n > maxPath {
+			maxPath = n
 		}
 		if len([]rune(e.typeName)) > maxType {
 			maxType = len([]rune(e.typeName))
 		}
 	}
 	for _, e := range entries {
-		pathPad := strings.Repeat(" ", maxPath-len([]rune(e.path)))
+		shown := displayPath(e.path)
+		pathPad := strings.Repeat(" ", maxPath-len([]rune(shown)))
 		typePad := strings.Repeat(" ", maxType-len([]rune(e.typeName)))
 		fmt.Printf("%s%s%s%s  %s%s%s%s  %s\n",
-			clrCyan, e.path, clrReset, pathPad,
+			clrCyan, shown, clrReset, pathPad,
 			clrGray, e.typeName, clrReset, typePad,
 			e.description)
 	}
