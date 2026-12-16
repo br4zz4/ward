@@ -174,7 +174,7 @@ func TestEnv_true_masks_and_false_shows_clear(t *testing.T) {
 	t.Setenv("WARD_AI_MODE", "true")
 	onOut, _, onCode := testutil.Run(t, bin, dir, "secrets")
 	t.Setenv("WARD_AI_MODE", "false")
-	offOut, _, offCode := testutil.Run(t, bin, dir, "secrets")
+	offOut, _, offCode := testutil.Run(t, bin, dir, "secrets", "--show-values")
 
 	// assert
 	if onCode != 0 || offCode != 0 {
@@ -382,7 +382,7 @@ func TestSecrets_without_ai_mode_shows_clear_value(t *testing.T) {
 	t.Setenv("WARD_AI_MODE", "0")
 
 	// act
-	out, _, code := testutil.Run(t, bin, dir, "secrets")
+	out, _, code := testutil.Run(t, bin, dir, "secrets", "--show-values")
 
 	// assert
 	if code != 0 {

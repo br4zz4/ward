@@ -262,7 +262,7 @@ func TestSecrets_missing_restricted_key_warns_and_default_loads(t *testing.T) {
 	)
 	t.Setenv("WARD_KEY_MYFISH", p.tokens["myfish::default"])
 	// act
-	out, errOut, code := run(t, p, "secrets", "--prefixed")
+	out, errOut, code := run(t, p, "secrets", "--prefixed", "--show-values")
 	// assert
 	if code != 0 {
 		t.Fatalf("exit %d: %s", code, errOut)
@@ -423,7 +423,7 @@ func TestLegacy_project_layout_unchanged(t *testing.T) {
 	})
 	// act
 	got, errOut, code := run(t, p, "get", "myfish:secrets.KEY")
-	list, _, listCode := run(t, p, "secrets")
+	list, _, listCode := run(t, p, "secrets", "--show-values")
 	// assert
 	if code != 0 {
 		t.Fatalf("get exit %d: %s", code, errOut)

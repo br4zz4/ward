@@ -101,8 +101,12 @@ func TestView_multi_vault_shows_both_values(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit %d", code)
 	}
-	if !testutil.Contains(out, "key-from-a") || !testutil.Contains(out, "key-from-b") {
-		t.Errorf("expected both vault values visible, got: %q", out)
+	clean := testutil.StripANSI(out)
+	if !testutil.Contains(clean, "k…a (10 chars)") || !testutil.Contains(clean, "k…b (10 chars)") {
+		t.Errorf("expected both vault values visible masked, got: %q", out)
+	}
+	if testutil.Contains(clean, "key-from-a") || testutil.Contains(clean, "key-from-b") {
+		t.Errorf("view must not print full values, got: %q", out)
 	}
 }
 
@@ -142,12 +146,17 @@ func TestView_override_shows_overridden_label(t *testing.T) {
 }
 
 func TestView_override_shows_both_values(t *testing.T) {
+	t.Setenv("COLUMNS", "200")
 	out, _, code := testutil.Run(t, bin, fix("override"), "view")
 	if code != 0 {
 		t.Fatalf("exit %d", code)
 	}
-	if !testutil.Contains(out, "info") || !testutil.Contains(out, "debug") {
-		t.Errorf("expected both log_level values visible, got: %q", out)
+	clean := testutil.StripANSI(out)
+	if !testutil.Contains(clean, "… (4 chars)") || !testutil.Contains(clean, "… (5 chars)") {
+		t.Errorf("expected both log_level values visible masked, got: %q", out)
+	}
+	if testutil.Contains(clean, "info") || testutil.Contains(clean, "debug") {
+		t.Errorf("view must not print full values, got: %q", out)
 	}
 }
 

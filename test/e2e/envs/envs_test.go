@@ -27,7 +27,7 @@ func fix(name string) string { return testutil.FixtureDir("envs", name) }
 // ── basic ────────────────────────────────────────────────────────────────────
 
 func TestEnvs_flat_keys_present(t *testing.T) {
-	out, _, code := testutil.Run(t, bin, fix("basic"), "envs")
+	out, _, code := testutil.Run(t, bin, fix("basic"), "envs", "--show-values")
 	if code != 0 {
 		t.Fatalf("exit %d", code)
 	}
@@ -39,7 +39,7 @@ func TestEnvs_flat_keys_present(t *testing.T) {
 }
 
 func TestEnvs_flat_value_present(t *testing.T) {
-	out, _, code := testutil.Run(t, bin, fix("basic"), "envs")
+	out, _, code := testutil.Run(t, bin, fix("basic"), "envs", "--show-values")
 	if code != 0 {
 		t.Fatalf("exit %d", code)
 	}
@@ -49,7 +49,7 @@ func TestEnvs_flat_value_present(t *testing.T) {
 }
 
 func TestEnvs_prefixed_keys(t *testing.T) {
-	out, _, code := testutil.Run(t, bin, fix("basic"), "envs", "--prefixed")
+	out, _, code := testutil.Run(t, bin, fix("basic"), "envs", "--show-values", "--prefixed")
 	if code != 0 {
 		t.Fatalf("exit %d", code)
 	}
@@ -61,7 +61,7 @@ func TestEnvs_prefixed_keys(t *testing.T) {
 // ── multi-vault (formerly conflict-file) ────────────────────────────────────
 
 func TestEnvs_multi_vault_all_keys_present(t *testing.T) {
-	out, _, code := testutil.Run(t, bin, fix("conflict-file"), "envs", "--prefixed")
+	out, _, code := testutil.Run(t, bin, fix("conflict-file"), "envs", "--show-values", "--prefixed")
 	if code != 0 {
 		t.Fatalf("exit %d", code)
 	}
@@ -77,7 +77,7 @@ func TestEnvs_multi_vault_all_keys_present(t *testing.T) {
 // ── conflict-envvar ──────────────────────────────────────────────────────────
 
 func TestEnvs_conflict_envvar_flat_blocked(t *testing.T) {
-	_, _, code := testutil.Run(t, bin, fix("conflict-envvar"), "envs")
+	_, _, code := testutil.Run(t, bin, fix("conflict-envvar"), "envs", "--show-values")
 	if code == 0 {
 		t.Fatal("expected non-zero exit due to env var collision")
 	}
@@ -85,7 +85,7 @@ func TestEnvs_conflict_envvar_flat_blocked(t *testing.T) {
 
 func TestEnvs_conflict_envvar_shows_envs_examples(t *testing.T) {
 	// the resolution examples must reference the command that ran (envs), not exec
-	_, stderr, _ := testutil.Run(t, bin, fix("conflict-envvar"), "envs")
+	_, stderr, _ := testutil.Run(t, bin, fix("conflict-envvar"), "envs", "--show-values")
 	clean := testutil.StripANSI(stderr)
 	if !testutil.Contains(clean, "ward secrets app:staging") {
 		t.Errorf("expected 'ward envs' example, got: %q", stderr)
@@ -96,7 +96,7 @@ func TestEnvs_conflict_envvar_shows_envs_examples(t *testing.T) {
 }
 
 func TestEnvs_conflict_envvar_prefixed_succeeds(t *testing.T) {
-	out, _, code := testutil.Run(t, bin, fix("conflict-envvar"), "envs", "--prefixed")
+	out, _, code := testutil.Run(t, bin, fix("conflict-envvar"), "envs", "--show-values", "--prefixed")
 	if code != 0 {
 		t.Fatalf("exit %d", code)
 	}
@@ -106,7 +106,7 @@ func TestEnvs_conflict_envvar_prefixed_succeeds(t *testing.T) {
 }
 
 func TestEnvs_conflict_envvar_hint_staging(t *testing.T) {
-	out, _, code := testutil.Run(t, bin, fix("conflict-envvar"), "envs", "app:staging")
+	out, _, code := testutil.Run(t, bin, fix("conflict-envvar"), "envs", "--show-values", "app:staging")
 	if code != 0 {
 		t.Fatalf("exit %d", code)
 	}
@@ -116,7 +116,7 @@ func TestEnvs_conflict_envvar_hint_staging(t *testing.T) {
 }
 
 func TestEnvs_conflict_envvar_hint_production(t *testing.T) {
-	out, _, code := testutil.Run(t, bin, fix("conflict-envvar"), "envs", "app:production")
+	out, _, code := testutil.Run(t, bin, fix("conflict-envvar"), "envs", "--show-values", "app:production")
 	if code != 0 {
 		t.Fatalf("exit %d", code)
 	}
@@ -128,7 +128,7 @@ func TestEnvs_conflict_envvar_hint_production(t *testing.T) {
 // ── override (shadow rule) ───────────────────────────────────────────────────
 
 func TestEnvs_override_deeper_wins(t *testing.T) {
-	out, _, code := testutil.Run(t, bin, fix("override"), "envs")
+	out, _, code := testutil.Run(t, bin, fix("override"), "envs", "--show-values")
 	if code != 0 {
 		t.Fatalf("exit %d", code)
 	}
@@ -139,7 +139,7 @@ func TestEnvs_override_deeper_wins(t *testing.T) {
 }
 
 func TestEnvs_override_max_retries_present(t *testing.T) {
-	out, _, code := testutil.Run(t, bin, fix("override"), "envs")
+	out, _, code := testutil.Run(t, bin, fix("override"), "envs", "--show-values")
 	if code != 0 {
 		t.Fatalf("exit %d", code)
 	}
@@ -151,7 +151,7 @@ func TestEnvs_override_max_retries_present(t *testing.T) {
 // ── prefixed (multiple dot-paths, no collision with --prefixed) ──────────────
 
 func TestEnvs_prefixed_both_envs_present(t *testing.T) {
-	out, _, code := testutil.Run(t, bin, fix("prefixed"), "envs", "--prefixed")
+	out, _, code := testutil.Run(t, bin, fix("prefixed"), "envs", "--show-values", "--prefixed")
 	if code != 0 {
 		t.Fatalf("exit %d", code)
 	}
