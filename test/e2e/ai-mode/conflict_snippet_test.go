@@ -200,8 +200,8 @@ func conflictCases() []conflictCase {
 				"main.plain.ward":      "app:\n  main:\n    other: x\n",
 				"cred_json.plain.ward": "app:\n  cred_json: PLAINVALUE9\n",
 			},
-			scope:    "app:cred_json",
-			leaks:    []string{"FSECRETRAW99", "token=FSECRETRAW99", "note: x", "PLAINVALUE9"},
+			scope: "app:cred_json",
+			leaks: []string{"FSECRETRAW99", "token=FSECRETRAW99", "note: x", "PLAINVALUE9"},
 		},
 		{
 			name:       "file secret one-line json",
@@ -211,8 +211,8 @@ func conflictCases() []conflictCase {
 				"main.plain.ward":      "app:\n  main:\n    other: x\n",
 				"cred_json.plain.ward": "app:\n  cred_json: PLAINVALUE9\n",
 			},
-			scope:    "app:cred_json",
-			leaks:    []string{"JSONSECRET77", `{"k":"JSONSECRET77","z":1}`, "PLAINVALUE9"},
+			scope: "app:cred_json",
+			leaks: []string{"JSONSECRET77", `{"k":"JSONSECRET77","z":1}`, "PLAINVALUE9"},
 		},
 		{
 			name: "short value with yaml comment",
@@ -220,8 +220,8 @@ func conflictCases() []conflictCase {
 				"main.plain.ward":     "app:\n  main:\n    other: x\n    pin: 1234 # code\n",
 				"main/pin.plain.ward": "app:\n  main:\n    pin: 5678\n",
 			},
-			scope:    "app:main.pin",
-			leaks:    []string{"1234", "5678", "# code"},
+			scope: "app:main.pin",
+			leaks: []string{"1234", "5678", "# code"},
 		},
 		{
 			name: "map in conflict with leaf",
@@ -229,8 +229,8 @@ func conflictCases() []conflictCase {
 				"main.plain.ward":    "app:\n  main:\n    other: x\n    db: LEAFSECRET55\n",
 				"main/db.plain.ward": "app:\n  main:\n    db:\n      token: MAPSECRET66\n      user: MAPUSER88\n",
 			},
-			scope:    "app:main.db",
-			leaks:    []string{"LEAFSECRET55", "MAPSECRET66", "MAPUSER88"},
+			scope: "app:main.db",
+			leaks: []string{"LEAFSECRET55", "MAPSECRET66", "MAPUSER88"},
 		},
 	}
 }
