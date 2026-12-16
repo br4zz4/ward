@@ -14,6 +14,7 @@ func NewViewCmd() *cobra.Command {
 		Hidden:            true,
 		ValidArgsFunction: completeDotPaths,
 		Run: func(_ *cobra.Command, args []string) {
+			treeMask = true
 			runTree(args)
 			warnDeprecated("view", "tree")
 		},

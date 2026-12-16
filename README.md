@@ -292,7 +292,9 @@ ward exec myapp:environments.staging shared:environments.staging -- deploy
 
 ### `ward tree [scope...]`
 
-Print the merged tree with source file and line for each value.
+Print the merged tree with source file and line for each value. Values are
+masked (first/last characters and length); pass `--show-values` to print them in
+full. In AI mode values stay hidden and the flag is ignored.
 (Formerly `ward view`, which still works but is deprecated.)
 
 Accepts a **scope** (`[vault:]secret-path`) positionally, via `-s/--scope`, or
