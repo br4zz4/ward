@@ -223,7 +223,9 @@ ward edit myapp <file>     # also unambiguous: vault + file
 
 ### `ward secrets [scope...] [--prefixed]`
 
-Print the env vars that would be injected by `exec`.
+Print the env vars that would be injected by `exec`. Values are masked; pass
+`--show-values` for full values (`--json` always prints full values). Conflict
+snippets in error output (`inspect`, `exec`, ...) are masked too.
 (Formerly `ward envs`, which still works as a deprecated alias but prints a
 warning.)
 
