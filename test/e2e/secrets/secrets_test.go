@@ -25,7 +25,7 @@ func TestMain(m *testing.M) {
 func fix(name string) string { return testutil.FixtureDir("secrets", name) }
 
 func TestSecrets_lists_key(t *testing.T) {
-	out, _, code := testutil.Run(t, bin, fix("basic"), "secrets")
+	out, _, code := testutil.Run(t, bin, fix("basic"), "secrets", "--show-values")
 	if code != 0 {
 		t.Fatalf("exit %d", code)
 	}

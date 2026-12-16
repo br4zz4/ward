@@ -10,15 +10,19 @@ import (
 )
 
 func NewTreeCmd() *cobra.Command {
-	return &cobra.Command{
+	var showValues bool
+	c := &cobra.Command{
 		Use:               "tree [scope]",
 		Short:             "Show the merged tree with source file and line for each value",
 		Args:              cobra.MaximumNArgs(1),
 		ValidArgsFunction: completeDotPaths,
 		Run: func(_ *cobra.Command, args []string) {
+			maskValues = !showValues
 			runTree(args)
 		},
 	}
+	c.Flags().BoolVar(&showValues, "show-values", false, "print full values instead of masked ones (ignored in AI mode)")
+	return c
 }
 
 // runTree renders the merged secrets tree with per-value origins, highlighting

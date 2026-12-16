@@ -257,6 +257,18 @@ func aiModeRefusePlaintext(command string) {
 	os.Exit(exitAIRefusal)
 }
 
+var maskValues = true
+
+func displayValue(v string) string {
+	if IsAIMode() {
+		return aiValue(v)
+	}
+	if maskValues {
+		return maskValue(v)
+	}
+	return v
+}
+
 func aiValue(v string) string {
 	if !IsAIMode() {
 		return v
@@ -289,11 +301,11 @@ func init() {
 }
 
 func redactSnippet(o secrets.Origin) string {
-	if o.Snippet == "" || !IsAIMode() {
+	if o.Snippet == "" || (!IsAIMode() && !maskValues) {
 		return o.Snippet
 	}
 	if !o.Leaf {
 		return o.Key + ":"
 	}
-	return o.Key + ": " + aiValue(o.Value)
+	return o.Key + ": " + displayValue(o.Value)
 }

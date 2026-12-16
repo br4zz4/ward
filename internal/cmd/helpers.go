@@ -605,7 +605,7 @@ func collectListLines(node *secrets.Node, indent int, conflicts map[string]secre
 			// Winner: key green, value light gray
 			last := c.Sources[len(c.Sources)-1]
 			*lines = append(*lines, listLine{
-				text:        fmt.Sprintf("%s%s%s:%s %s%s%s", indentStr, clrGreen, k, clrReset, clrGrayLight, truncateValue(aiValue(fmt.Sprintf("%v", child.Value)), treeValueMaxCols), clrReset),
+				text:        fmt.Sprintf("%s%s%s:%s %s%s%s", indentStr, clrGreen, k, clrReset, clrGrayLight, truncateValue(displayValue(fmt.Sprintf("%v", child.Value)), treeValueMaxCols), clrReset),
 				originFile:  last.File,
 				originLine:  last.Line,
 				conflict:    true,
@@ -640,7 +640,7 @@ func collectListLines(node *secrets.Node, indent int, conflicts map[string]secre
 				valueColor = clrGray
 			}
 			*lines = append(*lines, listLine{
-				text:        fmt.Sprintf("%s%s%s%s:%s %s%s%s", indentStr, keyColor, k, colonColor, clrReset, valueColor, truncateValue(aiValue(fmt.Sprintf("%v", child.Value)), treeValueMaxCols), clrReset),
+				text:        fmt.Sprintf("%s%s%s%s:%s %s%s%s", indentStr, keyColor, k, colonColor, clrReset, valueColor, truncateValue(displayValue(fmt.Sprintf("%v", child.Value)), treeValueMaxCols), clrReset),
 				originFile:  child.Origin.File,
 				originLine:  child.Origin.Line,
 				envConflict: isEnvConflict,

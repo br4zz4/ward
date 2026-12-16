@@ -22,5 +22,6 @@ func NewEnvsCmd() *cobra.Command {
 	}
 
 	c.Flags().BoolVar(&prefixed, "prefixed", false, "use full path env var names")
+	c.Flags().Bool("show-values", false, "print full values instead of masked ones (ignored in AI mode)")
 	return c
 }

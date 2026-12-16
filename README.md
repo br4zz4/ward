@@ -223,7 +223,9 @@ ward edit myapp <file>     # also unambiguous: vault + file
 
 ### `ward secrets [scope...] [--prefixed]`
 
-Print the env vars that would be injected by `exec`.
+Print the env vars that would be injected by `exec`. Values are masked; pass
+`--show-values` for full values (`--json` always prints full values). Conflict
+snippets in error output (`inspect`, `exec`, ...) are masked too.
 (Formerly `ward envs`, which still works as a deprecated alias but prints a
 warning.)
 
@@ -292,7 +294,9 @@ ward exec myapp:environments.staging shared:environments.staging -- deploy
 
 ### `ward tree [scope...]`
 
-Print the merged tree with source file and line for each value.
+Print the merged tree with source file and line for each value. Values are
+masked (first/last characters and length); pass `--show-values` to print them in
+full. In AI mode values stay hidden and the flag is ignored.
 (Formerly `ward view`, which still works but is deprecated.)
 
 Accepts a **scope** (`[vault:]secret-path`) positionally, via `-s/--scope`, or
