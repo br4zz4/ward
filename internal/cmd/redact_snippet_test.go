@@ -26,7 +26,7 @@ func TestRedactSnippet(t *testing.T) {
 		{"strict file secret", "strict", false, fileSecret, "cred_json: <sensitive>"},
 		{"masked file secret never prints the raw line", "masked", false, fileSecret, "cred_json: to… x (21 chars)"},
 		{"map origin shows only the key", "strict", mapOrigin, "db:"},
-		{"empty snippet stays empty", "strict", secrets.Origin{}, ""},
+		{"empty snippet stays empty", "strict", false, secrets.Origin{}, ""},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
