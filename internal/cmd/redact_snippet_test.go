@@ -25,7 +25,7 @@ func TestRedactSnippet(t *testing.T) {
 		{"masked long value", "masked", false, token, "token: tok_…a9f2 (51 chars)"},
 		{"strict file secret", "strict", false, fileSecret, "cred_json: <sensitive>"},
 		{"masked file secret never prints the raw line", "masked", false, fileSecret, "cred_json: to… x (21 chars)"},
-		{"map origin shows only the key", "strict", mapOrigin, "db:"},
+		{"map origin shows only the key", "strict", false, mapOrigin, "db:"},
 		{"empty snippet stays empty", "strict", false, secrets.Origin{}, ""},
 	}
 	for _, tc := range cases {
