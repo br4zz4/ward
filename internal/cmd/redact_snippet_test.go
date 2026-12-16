@@ -14,15 +14,17 @@ func TestRedactSnippet(t *testing.T) {
 	cases := []struct {
 		name   string
 		mode   string
+		reveal bool
 		origin secrets.Origin
 		want   string
 	}{
-		{"outside AI mode keeps the raw line", "0", pin, "pin: 1234 # code"},
-		{"strict hides a short value", "strict", pin, "pin: <sensitive>"},
-		{"masked length comes from the parsed value", "masked", pin, "pin: … (4 chars)"},
-		{"masked long value", "masked", token, "token: tok_…a9f2 (51 chars)"},
-		{"strict file secret", "strict", fileSecret, "cred_json: <sensitive>"},
-		{"masked file secret never prints the raw line", "masked", fileSecret, "cred_json: to… x (21 chars)"},
+		{"outside AI mode keeps the raw line when values are shown", "0", true, pin, "pin: 1234 # code"},
+		{"outside AI mode masks by default", "0", false, pin, "pin: … (4 chars)"},
+		{"strict hides a short value", "strict", false, pin, "pin: <sensitive>"},
+		{"masked length comes from the parsed value", "masked", false, pin, "pin: … (4 chars)"},
+		{"masked long value", "masked", false, token, "token: tok_…a9f2 (51 chars)"},
+		{"strict file secret", "strict", false, fileSecret, "cred_json: <sensitive>"},
+		{"masked file secret never prints the raw line", "masked", false, fileSecret, "cred_json: to… x (21 chars)"},
 		{"map origin shows only the key", "strict", mapOrigin, "db:"},
 		{"empty snippet stays empty", "strict", secrets.Origin{}, ""},
 	}
@@ -30,6 +32,9 @@ func TestRedactSnippet(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			// arrange
 			t.Setenv("WARD_AI_MODE", tc.mode)
+			prev := maskValues
+			t.Cleanup(func() { maskValues = prev })
+			maskValues = !tc.reveal
 
 			// act
 			got := redactSnippet(tc.origin)
