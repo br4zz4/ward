@@ -17,7 +17,7 @@ func NewTreeCmd() *cobra.Command {
 		Args:              cobra.MaximumNArgs(1),
 		ValidArgsFunction: completeDotPaths,
 		Run: func(_ *cobra.Command, args []string) {
-			treeMask = !showValues
+			maskValues = !showValues
 			runTree(args)
 		},
 	}

@@ -27,6 +27,7 @@ func NewSecretsCmd() *cobra.Command {
 
 	c.Flags().BoolVar(&prefixed, "prefixed", false, "use full path env var names")
 	c.Flags().BoolVar(&jsonOut, "json", false, "print as a JSON object (values untruncated; refused in AI mode)")
+	c.Flags().Bool("show-values", false, "print full values instead of masked ones (ignored in AI mode)")
 	return c
 }
 
@@ -62,12 +63,16 @@ func runSecrets(c *cobra.Command, args []string, prefixed, jsonOut bool) {
 		return
 	}
 
-	// -v is ignored in this table view; OTP values show their generated code.
+	show, _ := c.Flags().GetBool("show-values")
 	printEnvEntries(entries, func(v string) string {
 		if IsAIMode() {
 			return aiValue(v)
 		}
-		return otpValue(v, time.Now(), flagRaw(c), false)
+		v = otpValue(v, time.Now(), flagRaw(c), false)
+		if show {
+			return v
+		}
+		return maskValue(v)
 	})
 }
 

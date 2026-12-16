@@ -257,13 +257,13 @@ func aiModeRefusePlaintext(command string) {
 	os.Exit(exitAIRefusal)
 }
 
-var treeMask bool
+var maskValues = true
 
 func displayValue(v string) string {
 	if IsAIMode() {
 		return aiValue(v)
 	}
-	if treeMask {
+	if maskValues {
 		return maskValue(v)
 	}
 	return v
@@ -301,7 +301,7 @@ func init() {
 }
 
 func redactSnippet(o secrets.Origin) string {
-	if o.Snippet == "" || (!IsAIMode() && !treeMask) {
+	if o.Snippet == "" || (!IsAIMode() && !maskValues) {
 		return o.Snippet
 	}
 	if !o.Leaf {
