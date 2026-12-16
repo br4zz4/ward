@@ -101,7 +101,7 @@ func TestConflictSnippet_masked_shows_masked_form(t *testing.T) {
 	}
 }
 
-func TestConflictSnippet_outside_ai_mode_still_shows_snippet(t *testing.T) {
+func TestConflictSnippet_outside_ai_mode_is_masked(t *testing.T) {
 	// arrange
 	dir := conflictProject(t)
 	t.Setenv("WARD_AI_MODE", "0")
@@ -114,8 +114,13 @@ func TestConflictSnippet_outside_ai_mode_still_shows_snippet(t *testing.T) {
 		t.Fatal("expected failure on conflict")
 	}
 	got := testutil.StripANSI(stderr)
-	if !strings.Contains(got, "token: "+conflictValue1) || !strings.Contains(got, "token: "+conflictValue2) {
-		t.Errorf("expected full snippets outside AI mode, got %q", got)
+	for _, v := range []string{conflictValue1, conflictValue2} {
+		if strings.Contains(got, v) {
+			t.Errorf("value %q leaked outside AI mode: %q", v, got)
+		}
+	}
+	if strings.Count(got, "token: SU…E") != 2 {
+		t.Errorf("expected masked snippets outside AI mode, got %q", got)
 	}
 }
 
@@ -146,7 +151,6 @@ type conflictCase struct {
 	secret     string
 	scope      string
 	leaks      []string
-	rawShown   []string
 }
 
 func (c conflictCase) project(t *testing.T) string {
@@ -198,7 +202,6 @@ func conflictCases() []conflictCase {
 			},
 			scope:    "app:cred_json",
 			leaks:    []string{"FSECRETRAW99", "token=FSECRETRAW99", "note: x", "PLAINVALUE9"},
-			rawShown: []string{"token=FSECRETRAW99"},
 		},
 		{
 			name:       "file secret one-line json",
@@ -210,7 +213,6 @@ func conflictCases() []conflictCase {
 			},
 			scope:    "app:cred_json",
 			leaks:    []string{"JSONSECRET77", `{"k":"JSONSECRET77","z":1}`, "PLAINVALUE9"},
-			rawShown: []string{"JSONSECRET77"},
 		},
 		{
 			name: "short value with yaml comment",
@@ -220,7 +222,6 @@ func conflictCases() []conflictCase {
 			},
 			scope:    "app:main.pin",
 			leaks:    []string{"1234", "5678", "# code"},
-			rawShown: []string{"pin: 1234 # code", "pin: 5678"},
 		},
 		{
 			name: "map in conflict with leaf",
@@ -230,7 +231,6 @@ func conflictCases() []conflictCase {
 			},
 			scope:    "app:main.db",
 			leaks:    []string{"LEAFSECRET55", "MAPSECRET66", "MAPUSER88"},
-			rawShown: []string{"LEAFSECRET55"},
 		},
 	}
 }
@@ -261,7 +261,7 @@ func TestConflictSnippet_structured_cases_never_leak_in_ai_mode(t *testing.T) {
 	}
 }
 
-func TestConflictSnippet_structured_cases_stay_raw_outside_ai_mode(t *testing.T) {
+func TestConflictSnippet_structured_cases_never_leak_outside_ai_mode(t *testing.T) {
 	for _, tc := range conflictCases() {
 		t.Run(tc.name, func(t *testing.T) {
 			// arrange
@@ -276,9 +276,9 @@ func TestConflictSnippet_structured_cases_stay_raw_outside_ai_mode(t *testing.T)
 				t.Fatalf("expected conflict failure, got %q", out)
 			}
 			got := testutil.StripANSI(stderr)
-			for _, v := range tc.rawShown {
-				if !strings.Contains(got, v) {
-					t.Errorf("expected raw %q outside AI mode, got %q", v, got)
+			for _, v := range tc.leaks {
+				if strings.Contains(got, v) {
+					t.Errorf("%q leaked outside AI mode: %q", v, got)
 				}
 			}
 		})

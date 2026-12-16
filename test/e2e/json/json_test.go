@@ -78,7 +78,7 @@ func TestSecretsJSON_matches_plain_output(t *testing.T) {
 	setSecret(t, dir, vault+":secrets.main.code.staging.DATABASE_URL", "postgres://fake")
 
 	// act
-	plainOut, _, plainCode := testutil.Run(t, bin, dir, "secrets", "secrets.main.code.staging")
+	plainOut, _, plainCode := testutil.Run(t, bin, dir, "secrets", "--show-values", "secrets.main.code.staging")
 	jsonOut, _, jsonCode := testutil.Run(t, bin, dir, "secrets", "--json", "secrets.main.code.staging")
 
 	// assert
@@ -122,7 +122,7 @@ func TestSecretsJSON_prefixed_uses_full_paths(t *testing.T) {
 	setSecret(t, dir, vault+":secrets.main.code.staging.RESEND_API_KEY", "fake-value-123")
 
 	// act
-	plainOut, _, _ := testutil.Run(t, bin, dir, "secrets", "--prefixed", "secrets.main.code.staging")
+	plainOut, _, _ := testutil.Run(t, bin, dir, "secrets", "--prefixed", "--show-values", "secrets.main.code.staging")
 	jsonOut, _, code := testutil.Run(t, bin, dir, "secrets", "--json", "--prefixed", "secrets.main.code.staging")
 
 	// assert
