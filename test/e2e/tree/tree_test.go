@@ -63,7 +63,7 @@ func TestTree_subtree(t *testing.T) {
 
 func TestTree_long_value_truncated(t *testing.T) {
 	// arrange + act
-	out, _, code := testutil.Run(t, bin, fix("long-value"), "tree")
+	out, _, code := testutil.Run(t, bin, fix("long-value"), "tree", "--show-values")
 
 	// assert: exits clean and the long value is truncated with ellipsis
 	if code != 0 {
@@ -85,7 +85,7 @@ func TestTree_long_value_truncated(t *testing.T) {
 
 func TestTree_long_value_arrow_not_pushed_far_right(t *testing.T) {
 	// arrange + act
-	out, _, code := testutil.Run(t, bin, fix("long-value"), "tree")
+	out, _, code := testutil.Run(t, bin, fix("long-value"), "tree", "--show-values")
 	if code != 0 {
 		t.Fatalf("exit %d", code)
 	}
@@ -111,7 +111,7 @@ func TestTree_missing_vault_key_warns_and_shows_other_vaults(t *testing.T) {
 	clearKeyEnv(t)
 
 	// act
-	out, stderr, code := testutil.Run(t, bin, fix("missing-key"), "tree")
+	out, stderr, code := testutil.Run(t, bin, fix("missing-key"), "tree", "--show-values")
 
 	// assert
 	if code != 0 {
@@ -167,7 +167,7 @@ func TestTree_missing_global_key_does_not_abort(t *testing.T) {
 	clearKeyEnv(t)
 
 	// act
-	out, stderr, code := testutil.Run(t, bin, fix("global-key-missing"), "tree")
+	out, stderr, code := testutil.Run(t, bin, fix("global-key-missing"), "tree", "--show-values")
 
 	// assert
 	if code != 0 {
