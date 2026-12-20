@@ -7,7 +7,6 @@ import (
 	"os"
 
 	"github.com/spf13/cobra"
-	"golang.org/x/term"
 )
 
 const (
@@ -52,7 +51,7 @@ on stderr and nothing on stdout. Works in AI mode: it reveals only equality.`,
 		scopePositional, rawValue, hasValue := splitCheckArgs(sf, args)
 		var value string
 		if hasValue {
-			v, _, err := resolveSetValue(rawValue, literal, os.Stdin, term.IsTerminal(int(os.Stdin.Fd())))
+			v, _, err := resolveSetValue(rawValue, literal, os.Stdin, stdinIsTerminal())
 			if err != nil {
 				fatal(err)
 			}

@@ -9,7 +9,6 @@ import (
 
 	"github.com/br4zz4/ward/internal/secrets"
 	"github.com/spf13/cobra"
-	"golang.org/x/term"
 )
 
 func NewSetCmd() *cobra.Command {
@@ -62,7 +61,7 @@ with a value or --literal.`,
 			var err error
 			scopePositional, rawValue, hasValue = splitSetArgs(sf, args)
 			if hasValue {
-				value, source, err = resolveSetValue(rawValue, literal, os.Stdin, term.IsTerminal(int(os.Stdin.Fd())))
+				value, source, err = resolveSetValue(rawValue, literal, os.Stdin, stdinIsTerminal())
 				if err != nil {
 					fatal(err)
 				}
