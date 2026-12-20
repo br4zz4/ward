@@ -428,3 +428,24 @@ func TestSetPrompt_from_never_opens_the_prompt(t *testing.T) {
 	}
 	requireStored(t, dir, "app:main.other", promptToken)
 }
+
+func TestSetPrompt_long_paste_before_newline_keeps_only_the_first_line(t *testing.T) {
+	// arrange
+	dir := newProject(t)
+	head := strings.Repeat("a", 5000)
+
+	// act
+	out, code, _, leftover := testutil.RunWithPTYLeftover(t, bin, dir, []byte(head+"\ndef"), "set", "app:main.new")
+
+	// assert
+	if code != 0 {
+		t.Fatalf("exit %d", code)
+	}
+	requireStored(t, dir, "app:main.new", head)
+	if !strings.Contains(clean(out), "(5000 chars)") {
+		t.Errorf("expected the exact count in the render")
+	}
+	if strings.Contains(string(leftover), "def") {
+		t.Errorf("text after the pasted newline leaked into the terminal queue: %q", leftover)
+	}
+}

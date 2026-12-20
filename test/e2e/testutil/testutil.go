@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/creack/pty"
+	"golang.org/x/sys/unix"
 	"golang.org/x/term"
 )
 
@@ -189,6 +190,16 @@ const (
 // before it started.
 func RunWithPTY(t *testing.T, bin, dir string, input []byte, args ...string) (output string, code int, stateEqual bool) {
 	t.Helper()
+	output, code, stateEqual, _ = RunWithPTYLeftover(t, bin, dir, input, args...)
+	return output, code, stateEqual
+}
+
+// RunWithPTYLeftover behaves like RunWithPTY and also returns the bytes still
+// sitting unread in the terminal input queue after the process exited. The
+// parent keeps the slave side open, so anything the process left behind (what
+// would leak to the shell on a real terminal) is still there to be read.
+func RunWithPTYLeftover(t *testing.T, bin, dir string, input []byte, args ...string) (output string, code int, stateEqual bool, leftover []byte) {
+	t.Helper()
 	ptmx, tty, err := pty.Open()
 	if err != nil {
 		t.Fatalf("pty open: %v", err)
@@ -253,9 +264,7 @@ func RunWithPTY(t *testing.T, bin, dir string, input []byte, args ...string) (ou
 				break prompt
 			case <-tick.C:
 				if strings.Contains(seen(), PromptMarker) {
-					if _, err := ptmx.Write(input); err != nil {
-						t.Errorf("write input: %v", err)
-					}
+					go func() { _, _ = ptmx.Write(input) }()
 					break prompt
 				}
 			}
@@ -277,6 +286,7 @@ func RunWithPTY(t *testing.T, bin, dir string, input []byte, args ...string) (ou
 		t.Fatalf("terminal state after: %v", err)
 	}
 	stateEqual = reflect.DeepEqual(before, after)
+	leftover = drainInputQueue(int(tty.Fd()))
 
 	tty.Close()
 	select {
@@ -293,5 +303,23 @@ func RunWithPTY(t *testing.T, bin, dir string, input []byte, args ...string) (ou
 			code = 1
 		}
 	}
-	return seen(), code, stateEqual
+	return seen(), code, stateEqual, leftover
+}
+
+func drainInputQueue(fd int) []byte {
+	if _, err := term.MakeRaw(fd); err != nil {
+		return nil
+	}
+	if err := unix.SetNonblock(fd, true); err != nil {
+		return nil
+	}
+	var got []byte
+	chunk := make([]byte, 4096)
+	for {
+		n, err := unix.Read(fd, chunk)
+		if n <= 0 || err != nil {
+			return got
+		}
+		got = append(got, chunk[:n]...)
+	}
 }
