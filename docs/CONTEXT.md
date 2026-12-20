@@ -33,7 +33,7 @@ The `[vault:]secret-path` argument that selects which secrets a command operates
 _Avoid_: dot-path (when a vault qualifier is meant)
 
 **Value source**:
-Where `ward set` takes a secret's value from: the argument itself (literal), a file (`@<path>`), or stdin (`-`).
+Where `ward set` and `ward check` take a secret's value from: the argument itself (literal), a file (`@<path>`), stdin (`-`), or the interactive prompt (no value given and stdin is a terminal; typed text is always literal).
 _Avoid_: input, payload
 
 ### AI mode
