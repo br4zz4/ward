@@ -333,3 +333,44 @@ func TestResolveSetValue_stdin_invalid_utf8_errors(t *testing.T) {
 		t.Errorf("expected UTF-8 error, got: %v", err)
 	}
 }
+
+func TestValidateSetValue(t *testing.T) {
+	cases := []struct {
+		name    string
+		data    []byte
+		want    string
+		wantErr string
+	}{
+		{"plain ascii", []byte("abc"), "abc", ""},
+		{"multibyte utf-8", []byte("aé日"), "aé日", ""},
+		{"keeps spaces", []byte("  pad  "), "  pad  ", ""},
+		{"keeps trailing newline", []byte("abc\n"), "abc\n", ""},
+		{"keeps trailing crlf", []byte("abc\r\n"), "abc\r\n", ""},
+		{"empty", []byte{}, "", "value is empty"},
+		{"nil", nil, "", "value is empty"},
+		{"exactly one mebibyte", bytes.Repeat([]byte("a"), maxSetValueBytes), strings.Repeat("a", maxSetValueBytes), ""},
+		{"one byte over the limit", bytes.Repeat([]byte("a"), maxSetValueBytes+1), "", "limit"},
+		{"invalid utf-8", []byte{0xff, 0xfe}, "", "UTF-8"},
+		{"truncated multibyte", []byte{'a', 0xc3}, "", "UTF-8"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			// act
+			got, err := validateSetValue(tc.data)
+
+			// assert
+			if tc.wantErr != "" {
+				if err == nil || !strings.Contains(err.Error(), tc.wantErr) {
+					t.Fatalf("expected error containing %q, got value %q err %v", tc.wantErr, got, err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if got != tc.want {
+				t.Errorf("value = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
