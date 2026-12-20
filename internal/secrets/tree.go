@@ -1,6 +1,7 @@
 package secrets
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/br4zz4/ward/internal/config"
@@ -156,5 +157,13 @@ func isGroup(v interface{}) bool {
 // Leaf returns the value of the leaf at dotPath and true, or "" and false when
 // dotPath is missing or is a group. Non-string scalars are rendered with fmt.Sprint.
 func (t *Tree) Leaf(dotPath string) (string, bool) {
-	return "", false
+	parent, key, ok := t.walkToParent(dotPath, false)
+	if !ok {
+		return "", false
+	}
+	v, exists := parent[key]
+	if !exists || isGroup(v) {
+		return "", false
+	}
+	return fmt.Sprint(v), true
 }
