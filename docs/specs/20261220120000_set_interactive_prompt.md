@@ -1,6 +1,6 @@
 ---
 title: ward set e ward check com prompt interativo mascarado e aviso de sobrescrita
-status: proposed
+status: done
 created: 2026-12-20
 updated: 2026-12-20
 owner: "@oporpino"
@@ -351,32 +351,32 @@ Merge in this order: #<pr1> #<pr2>
 
 # definition of done
 
-- [ ] Todo cenário de "acceptance criteria" foi validado (automatizado ou verificado com comando exato)
-- [ ] Testes automáticos passando — testes do diff e lint (`go vet ./...`, `gofmt -l .` vazio) locais verdes e CI do PR verde (a suíte completa roda só no CI, nunca local)
-- [ ] Toda task do "how" executada
-- [ ] Documentação atualizada (README `ward set`/`ward check` + `docs/CONTEXT.md`)
-- [ ] Staging: `staging: none` (sem staging declarado no `AGENTS.md` do repo)
-- [ ] Cada PR da sequência validado isoladamente (build e testes verdes sem os PRs seguintes)
-- [ ] Último PR liga a funcionalidade e remove código temporário (stubs substituídos, nenhum `return ""` de stub restante)
-- [ ] `Tree.Leaf` cobre folha string, numérica, grupo, ausente (unit)
-- [ ] `set` por argumento sobre segredo existente imprime `! <scope> overwritten (was: tok_…a9f2 (51 chars))` antes de `✓ set` (e2e)
-- [ ] Aviso pós-gravação também com `@file`, `-` e `--from` (e2e)
-- [ ] Aviso aparece com valor igual; não aparece em segredo novo (e2e)
-- [ ] Máscara do valor anterior: curto `… (5 chars)`, multilinha `<sensitive>`, AI strict `<sensitive>` (unit)
-- [ ] `ward set app:main.new` com TTY grava o valor digitado, mostra `> *** (3 chars)` e `(from prompt)`, stdout sem o valor (e2e pty)
-- [ ] Prompt com `--vault/--secret` e com `--literal`; `@...` e `-` digitados gravados literalmente (e2e pty)
-- [ ] Render: teto de 32 `*` + `…` com contador exato; 0 chars (unit)
-- [ ] Backspace remove rune multibyte; Ctrl+U limpa; `\n` colado confirma; ESC/setas/Tab/bracketed paste ignorados; espaços preservados (unit + e2e pty)
-- [ ] Ctrl+C e Ctrl+D vazio abortam com exit 130, `aborted`, nada gravado e estado do terminal restaurado (e2e pty com comparação de `term.GetState`)
-- [ ] Enter vazio → `value is empty`, exit 1; > 1 MiB e UTF-8 inválido → erro (unit)
-- [ ] Sem TTY: `set` exit 1 e `check` exit 2 com `no value given and stdin is not a terminal`, nada gravado (e2e)
-- [ ] Validação antes do prompt: vault inexistente, grupo, ambíguo e sem profundidade falham sem mostrar `value for` (e2e pty)
-- [ ] Prompt sobre segredo existente mostra `already set: … — will be overwritten` antes de `value for` e não repete `overwritten (was:` (e2e pty)
-- [ ] `check` interativo: `match` exit 0, `differs` exit 1, sem aviso de sobrescrita; segredo ausente exit 2 sem prompt; Ctrl+C exit 130 (e2e pty)
-- [ ] `--from` com TTY nunca abre prompt (e2e)
-- [ ] Testes e2e com pty verdes no macOS (local, testes do diff) e no Linux (CI)
-- [ ] Release minor publicado (tag em `origin/main`) e instalado com `mise use -g ward@<versão>`
-- [ ] Banner `FINISHED` e linha de status 🟢 como última saída (`Fechamento do turno` do `AGENTS.md` global), só com todos os itens acima marcados
+- [x] Todo cenário de "acceptance criteria" foi validado (automatizado ou verificado com comando exato)
+- [x] Testes automáticos passando — testes do diff e lint (`go vet ./...`, `gofmt -l .` vazio) locais verdes e CI do PR verde (a suíte completa roda só no CI, nunca local)
+- [x] Toda task do "how" executada
+- [x] Documentação atualizada (README `ward set`/`ward check` + `docs/CONTEXT.md`)
+- [x] Staging: `staging: none` (sem staging declarado no `AGENTS.md` do repo)
+- [x] Cada PR da sequência validado isoladamente (build e testes verdes sem os PRs seguintes)
+- [x] Último PR liga a funcionalidade e remove código temporário (stubs substituídos, nenhum `return ""` de stub restante)
+- [x] `Tree.Leaf` cobre folha string, numérica, grupo, ausente (unit)
+- [x] `set` por argumento sobre segredo existente imprime `! <scope> overwritten (was: tok_…a9f2 (51 chars))` antes de `✓ set` (e2e)
+- [x] Aviso pós-gravação também com `@file`, `-` e `--from` (e2e)
+- [x] Aviso aparece com valor igual; não aparece em segredo novo (e2e)
+- [x] Máscara do valor anterior: curto `… (5 chars)`, multilinha `<sensitive>`, AI strict `<sensitive>` (unit)
+- [x] `ward set app:main.new` com TTY grava o valor digitado, mostra `> *** (3 chars)` e `(from prompt)`, stdout sem o valor (e2e pty)
+- [x] Prompt com `--vault/--secret` e com `--literal`; `@...` e `-` digitados gravados literalmente (e2e pty)
+- [x] Render: teto de 32 `*` + `…` com contador exato; 0 chars (unit)
+- [x] Backspace remove rune multibyte; Ctrl+U limpa; `\n` colado confirma; ESC/setas/Tab/bracketed paste ignorados; espaços preservados (unit + e2e pty)
+- [x] Ctrl+C e Ctrl+D vazio abortam com exit 130, `aborted`, nada gravado e estado do terminal restaurado (e2e pty com comparação de `term.GetState`)
+- [x] Enter vazio → `value is empty`, exit 1; > 1 MiB e UTF-8 inválido → erro (unit)
+- [x] Sem TTY: `set` exit 1 e `check` exit 2 com `no value given and stdin is not a terminal`, nada gravado (e2e)
+- [x] Validação antes do prompt: vault inexistente, grupo, ambíguo e sem profundidade falham sem mostrar `value for` (e2e pty)
+- [x] Prompt sobre segredo existente mostra `already set: … — will be overwritten` antes de `value for` e não repete `overwritten (was:` (e2e pty)
+- [x] `check` interativo: `match` exit 0, `differs` exit 1, sem aviso de sobrescrita; segredo ausente exit 2 sem prompt; Ctrl+C exit 130 (e2e pty)
+- [x] `--from` com TTY nunca abre prompt (e2e)
+- [x] Testes e2e com pty verdes no macOS (local, testes do diff) e no Linux (CI)
+- [x] Release minor publicado (tag em `origin/main`) e instalado com `mise use -g ward@<versão>`
+- [x] Banner `FINISHED` e linha de status 🟢 como última saída (`Fechamento do turno` do `AGENTS.md` global), só com todos os itens acima marcados
 
 ## documentation
 
