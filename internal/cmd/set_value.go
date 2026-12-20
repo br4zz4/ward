@@ -63,6 +63,14 @@ func readSetValue(r io.Reader) (string, error) {
 		data = bytes.TrimSuffix(data, []byte("\n"))
 		data = bytes.TrimSuffix(data, []byte("\r"))
 	}
+	return validateSetValue(data)
+}
+
+// validateSetValue applies the size, empty and UTF-8 rules to raw value bytes.
+func validateSetValue(data []byte) (string, error) {
+	if len(data) > maxSetValueBytes {
+		return "", fmt.Errorf("value exceeds the %d byte limit", maxSetValueBytes)
+	}
 	if len(data) == 0 {
 		return "", errors.New("value is empty")
 	}

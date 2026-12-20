@@ -9,9 +9,16 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"runtime"
 	"strings"
+	"sync"
 	"testing"
+	"time"
+
+	"github.com/creack/pty"
+	"golang.org/x/sys/unix"
+	"golang.org/x/term"
 )
 
 // ProjectRoot returns the absolute path to the repository root.
@@ -165,4 +172,154 @@ func StripANSI(s string) string {
 		out.WriteByte(s[i])
 	}
 	return out.String()
+}
+
+const (
+	PromptMarker  = "(0 chars)"
+	ptyWaitPrompt = 10 * time.Second
+	ptyWaitExit   = 20 * time.Second
+	ptyPoll       = 5 * time.Millisecond
+)
+
+// RunWithPTY executes the ward binary with stdin, stdout and stderr attached to
+// a real pseudo-terminal. When input is non-nil it is written in one go only
+// after the prompt marker "(0 chars)" shows up in the output (bounded wait); a
+// run that never prompts simply gets no input. output is the raw terminal
+// stream (stdout and stderr merged, escape sequences included). stateEqual
+// reports whether the terminal attributes after the process exited equal those
+// before it started.
+func RunWithPTY(t *testing.T, bin, dir string, input []byte, args ...string) (output string, code int, stateEqual bool) {
+	t.Helper()
+	output, code, stateEqual, _ = RunWithPTYLeftover(t, bin, dir, input, args...)
+	return output, code, stateEqual
+}
+
+// RunWithPTYLeftover behaves like RunWithPTY and also returns the bytes still
+// sitting unread in the terminal input queue after the process exited. The
+// parent keeps the slave side open, so anything the process left behind (what
+// would leak to the shell on a real terminal) is still there to be read.
+func RunWithPTYLeftover(t *testing.T, bin, dir string, input []byte, args ...string) (output string, code int, stateEqual bool, leftover []byte) {
+	t.Helper()
+	ptmx, tty, err := pty.Open()
+	if err != nil {
+		t.Fatalf("pty open: %v", err)
+	}
+	defer ptmx.Close()
+	defer tty.Close()
+
+	before, err := term.GetState(int(tty.Fd()))
+	if err != nil {
+		t.Fatalf("terminal state before: %v", err)
+	}
+
+	c := exec.Command(bin, args...)
+	c.Dir = dir
+	c.Stdin = tty
+	c.Stdout = tty
+	c.Stderr = tty
+	c.Env = childEnv()
+	if err := c.Start(); err != nil {
+		t.Fatalf("start: %v", err)
+	}
+
+	var mu sync.Mutex
+	var buf bytes.Buffer
+	readDone := make(chan struct{})
+	go func() {
+		defer close(readDone)
+		chunk := make([]byte, 4096)
+		for {
+			n, err := ptmx.Read(chunk)
+			if n > 0 {
+				mu.Lock()
+				buf.Write(chunk[:n])
+				mu.Unlock()
+			}
+			if err != nil {
+				return
+			}
+		}
+	}()
+	seen := func() string {
+		mu.Lock()
+		defer mu.Unlock()
+		return buf.String()
+	}
+
+	waitDone := make(chan error, 1)
+	go func() { waitDone <- c.Wait() }()
+
+	var waitErr error
+	exited := false
+	if input != nil {
+		deadline := time.After(ptyWaitPrompt)
+		tick := time.NewTicker(ptyPoll)
+	prompt:
+		for {
+			select {
+			case waitErr = <-waitDone:
+				exited = true
+				break prompt
+			case <-deadline:
+				break prompt
+			case <-tick.C:
+				if strings.Contains(seen(), PromptMarker) {
+					go func() { _, _ = ptmx.Write(input) }()
+					break prompt
+				}
+			}
+		}
+		tick.Stop()
+	}
+	if !exited {
+		select {
+		case waitErr = <-waitDone:
+		case <-time.After(ptyWaitExit):
+			_ = c.Process.Kill()
+			waitErr = <-waitDone
+			t.Errorf("ward %v did not exit; output so far: %q", args, seen())
+		}
+	}
+
+	after, err := term.GetState(int(tty.Fd()))
+	if err != nil {
+		t.Fatalf("terminal state after: %v", err)
+	}
+	stateEqual = reflect.DeepEqual(before, after)
+	leftover = drainInputQueue(int(tty.Fd()))
+
+	tty.Close()
+	select {
+	case <-readDone:
+	case <-time.After(2 * time.Second):
+		ptmx.Close()
+		<-readDone
+	}
+
+	if waitErr != nil {
+		if ee, ok := waitErr.(*exec.ExitError); ok {
+			code = ee.ExitCode()
+		} else {
+			code = 1
+		}
+	}
+	return seen(), code, stateEqual, leftover
+}
+
+func drainInputQueue(fd int) []byte {
+	if _, err := term.MakeRaw(fd); err != nil {
+		return nil
+	}
+	if err := unix.SetNonblock(fd, true); err != nil {
+		return nil
+	}
+	var got []byte
+	chunk := make([]byte, 4096)
+	for {
+		n, err := unix.Read(fd, chunk)
+		if n <= 0 || err != nil {
+			return got
+		}
+		got = append(got, chunk[:n]...)
+	}
 }

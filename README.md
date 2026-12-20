@@ -379,6 +379,28 @@ aborts without writing, and the success line shows the origin
 (`(from <path>)` / `(from stdin)`), never the value. The MCP `ward_set` tool
 stores a `value` literally, or copies a secret with `from`.
 
+#### Interactive prompt
+
+With no value and a terminal on stdin, `ward set <scope>` (also with
+`--vault/--secret`, and with `--literal`) opens a masked prompt on stderr:
+
+```
+  value for myapp:secrets.core.code.staging.RESEND_API_KEY
+  > ************ (12 chars)
+```
+
+One `*` per character (at most 32, then `…`), with the exact count beside it.
+Backspace removes a whole character, Ctrl+U clears the line, Enter (or the first
+newline of pasted text) confirms. Ctrl+C, or Ctrl+D on an empty line, aborts with
+exit 130 and writes nothing. Arrow keys, Tab and escape sequences are ignored;
+what you type is always literal and is not confirmed twice. Multiline values go
+through `@file`. Without a terminal the command fails with
+`no value given and stdin is not a terminal — pass a value, @file or -`.
+
+The scope is validated (vault, leaf depth, ambiguity, group) before the prompt
+opens, and an existing secret is announced first:
+`! <scope> already set: tok_…a9f2 (51 chars) — will be overwritten`.
+
 #### Copy a secret with `--from`
 
 `ward set <dst> --from <src>` copies the stored value of another secret (a leaf,
@@ -399,6 +421,9 @@ longer stored literally; use `--literal` or `@@`.
 - Creates a new `.ward` file (named after the path) when no file defines it,
   printing a notice.
 - Aborts if the path is defined in more than one file (cannot know which to set).
+- Overwriting an existing secret prints `! <scope> overwritten (was: tok_…a9f2 (51 chars))`
+  before the success line; the previous value is masked like in `ward get` (and
+  `<sensitive>` in strict AI mode).
 - If the write leaves an env var colliding with a different dot-path, it still
   succeeds and prints a non-blocking warning.
 
@@ -410,6 +435,7 @@ printing either. The value comes from the same sources as `ward set`.
 ```sh
 ward check app:ci.TOKEN @token.txt
 pbpaste | ward check app:ci.TOKEN -
+ward check app:ci.TOKEN        # masked prompt (terminal only), same keys as `ward set`
 ```
 
 - Prints `match` (exit 0) or `differs` (exit 1); nothing else — no diff, length or position.
