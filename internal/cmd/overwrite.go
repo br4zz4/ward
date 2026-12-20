@@ -1,13 +1,13 @@
 package cmd
 
-// overwriteBeforeNotice is the warning printed before the interactive prompt
-// when the secret already exists.
+import "fmt"
+
 func overwriteBeforeNotice(scope, old string) string {
-	return ""
+	return fmt.Sprintf("  %s!%s %s%s%s already set: %s%s%s — will be overwritten\n",
+		clrYellow, clrReset, clrBold, scope, clrReset, clrGray, displayValue(old), clrReset)
 }
 
-// overwriteAfterNotice is the warning printed after a non-interactive set
-// overwrote an existing secret.
 func overwriteAfterNotice(scope, old string) string {
-	return ""
+	return fmt.Sprintf("  %s!%s %s%s%s overwritten %s(was: %s)%s\n",
+		clrYellow, clrReset, clrBold, scope, clrReset, clrGray, displayValue(old), clrReset)
 }
