@@ -94,9 +94,13 @@ with a value or --literal.`,
 		if _, err := os.Stat(targetPath); err == nil {
 			tree = ed.load(targetPath)
 		}
+		old, existed := tree.Leaf(dotPath)
 		tree.Set(dotPath, value)
 		ed.save(targetPath, tree)
 
+		if existed {
+			fmt.Fprint(os.Stderr, overwriteAfterNotice(sc.FullPath(), old))
+		}
 		reportSet(sc.FullPath(), targetPath, created, source)
 		if warn := envCollisionWarning(ed.eng, dotPath); warn != "" {
 			fmt.Fprint(os.Stderr, warn)
