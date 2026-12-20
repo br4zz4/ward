@@ -52,19 +52,29 @@ func readMaskedValue(in io.Reader, out io.Writer, scope string) (string, error) 
 	r := bufio.NewReader(in)
 	var buf []byte
 	decoded, runes := 0, 0
-	finish := func() { fmt.Fprint(out, "\r\n") }
-	redraw := func() {
+	dirty := false
+	draw := func() {
 		for decoded < len(buf) && utf8.FullRune(buf[decoded:]) {
 			_, size := utf8.DecodeRune(buf[decoded:])
 			decoded += size
 			runes++
 		}
-		if !incompleteRuneTail(buf) {
-			fmt.Fprint(out, renderPromptLine(runes+len(buf)-decoded))
+		fmt.Fprint(out, renderPromptLine(runes+len(buf)-decoded))
+		dirty = false
+	}
+	flushDraw := func() {
+		if dirty {
+			draw()
 		}
 	}
-
+	finish := func() {
+		flushDraw()
+		fmt.Fprint(out, "\r\n")
+	}
 	for {
+		if dirty && r.Buffered() == 0 && !incompleteRuneTail(buf) {
+			draw()
+		}
 		b, err := r.ReadByte()
 		for err == nil && b == keyEsc {
 			b, err = skipEscape(r)
@@ -90,18 +100,20 @@ func readMaskedValue(in io.Reader, out io.Writer, scope string) (string, error) 
 			}
 		case b == keyDelete || b == keyBackspace:
 			if len(buf) > 0 {
+				flushDraw()
 				_, size := utf8.DecodeLastRune(buf)
 				buf = buf[:len(buf)-size]
 				if decoded > len(buf) {
 					decoded, runes = 0, 0
 				}
-				redraw()
+				dirty = true
 			}
 		case b == keyCtrlU:
 			if len(buf) > 0 {
+				flushDraw()
 				buf = buf[:0]
 				decoded, runes = 0, 0
-				redraw()
+				dirty = true
 			}
 		case b < 0x20:
 		default:
@@ -110,7 +122,7 @@ func readMaskedValue(in io.Reader, out io.Writer, scope string) (string, error) 
 				finish()
 				return validateSetValue(buf)
 			}
-			redraw()
+			dirty = true
 		}
 	}
 }
@@ -122,7 +134,19 @@ func skipEscape(r *bufio.Reader) (byte, error) {
 	if err != nil {
 		return 0, err
 	}
-	if b != '[' {
+	switch {
+	case b == 'O':
+		b, err = r.ReadByte()
+		if err != nil {
+			return 0, err
+		}
+		if b < 0x20 || b > 0x7e {
+			return b, nil
+		}
+		return 0, nil
+	case b != '[' && b >= 0x20 && b <= 0x7e:
+		return 0, nil
+	case b != '[':
 		return b, nil
 	}
 	for {
@@ -156,6 +180,9 @@ var promptValue = func(scope string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("enabling raw terminal mode: %w", err)
 	}
-	defer term.Restore(fd, state)
+	defer func() {
+		_ = flushTerminalInput(fd)
+		_ = term.Restore(fd, state)
+	}()
 	return readMaskedValue(os.Stdin, os.Stderr, scope)
 }
