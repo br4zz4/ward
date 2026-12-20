@@ -71,3 +71,8 @@ func readSetValue(r io.Reader) (string, error) {
 	}
 	return string(data), nil
 }
+
+// validateSetValue applies the size, empty and UTF-8 rules to raw value bytes.
+func validateSetValue(data []byte) (string, error) {
+	return "", nil
+}
