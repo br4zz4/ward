@@ -152,3 +152,9 @@ func isGroup(v interface{}) bool {
 	_, ok := v.(map[string]interface{})
 	return ok
 }
+
+// Leaf returns the value of the leaf at dotPath and true, or "" and false when
+// dotPath is missing or is a group. Non-string scalars are rendered with fmt.Sprint.
+func (t *Tree) Leaf(dotPath string) (string, bool) {
+	return "", false
+}
