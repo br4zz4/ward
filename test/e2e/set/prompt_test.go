@@ -309,9 +309,13 @@ func TestSetPrompt_without_a_terminal_fails_and_writes_nothing(t *testing.T) {
 func TestSetPrompt_validates_before_prompting(t *testing.T) {
 	ambiguous := func(t *testing.T) string {
 		t.Helper()
-		dir := plainProject(t, "app:\n  main:\n    dup: one\n")
-		other := filepath.Join(dir, ".ward", "vaults", "app", "second.plain.ward")
-		if err := os.WriteFile(other, []byte("app:\n  main:\n    dup: two\n"), 0o644); err != nil {
+		dir := plainProject(t, "app:\n  main:\n    production:\n      dup: one\n")
+		nested := filepath.Join(dir, ".ward", "vaults", "app", "main")
+		if err := os.MkdirAll(nested, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		body := "app:\n  main:\n    production:\n      dup: two\n"
+		if err := os.WriteFile(filepath.Join(nested, "production.plain.ward"), []byte(body), 0o644); err != nil {
 			t.Fatal(err)
 		}
 		return dir
@@ -330,7 +334,7 @@ func TestSetPrompt_validates_before_prompting(t *testing.T) {
 	}{
 		{"unknown vault", newProject, "unknown:main.k", "unknown"},
 		{"group path", grouped, "app:main.db", "group"},
-		{"ambiguous between files", ambiguous, "app:main.dup", "main.dup"},
+		{"ambiguous between files", ambiguous, "app:main.production.dup", "defined in 2 files"},
 		{"too shallow", newProject, "app:token", "too shallow"},
 	}
 	for _, tc := range cases {
